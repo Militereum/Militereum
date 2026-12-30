@@ -114,11 +114,11 @@ begin
     Result := S.ThemeKind = TSystemThemeKind.Dark;
 end;
 
-{$R 'assets\nero_mac.res'}
+{$R 'assets\dark_mac.res'}
 
 procedure enableDarkMode;
 begin
-  TStyleManager.TrySetStyleFromResource('nero_mac');
+  TStyleManager.TrySetStyleFromResource('osxdark');
 end;
 
 procedure disableDarkMode;
