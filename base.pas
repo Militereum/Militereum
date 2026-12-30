@@ -395,6 +395,8 @@ end;
 
 procedure TFrmBase.DoShow;
 begin
+  common.SetDarkTitleBar(Self, common.DarkModeEnabled);
+
   // Allow button is disabled at first, but the user can click it after a 5 sec wait
   var counter := 5;
   btnAllow.Text := IntToStr(counter);

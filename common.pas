@@ -6,6 +6,8 @@ uses
   // Delphi
   System.Net.URLClient,
   System.SysUtils,
+  // FireMonkey
+  FMX.Forms,
   // Indy
   IdGlobal,
   // web3
@@ -67,6 +69,7 @@ function SystemIsDarkMode: Boolean;
 function DarkModeEnabled: Boolean;
 procedure EnableDarkMode;
 procedure DisableDarkMode;
+procedure SetDarkTitleBar(const AForm: TCommonCustomForm; const ADark: Boolean);
 
 procedure initialize;
 procedure finalize;
@@ -404,6 +407,16 @@ begin
   common.win.disableDarkMode;
 {$ENDIF MSWINDOWS}
   bDarkModeEnabled := False;
+end;
+
+procedure SetDarkTitleBar(const AForm: TCommonCustomForm; const ADark: Boolean);
+begin
+{$IFDEF MACOS}
+
+{$ENDIF MACOS}
+{$IFDEF MSWINDOWS}
+  common.win.setDarkTitleBar(AForm, ADark);
+{$ENDIF MSWINDOWS}
 end;
 
 procedure initialize;

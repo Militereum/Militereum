@@ -4,7 +4,9 @@ interface
 
 uses
   // Delphi
-  WinAPI.Windows;
+  WinAPI.Windows,
+  // FireMonkey
+  FMX.Forms;
 
 function autoRunEnabled: Boolean;
 procedure enableAutoRun;
@@ -13,6 +15,7 @@ procedure disableAutoRun;
 function systemIsDarkMode: Boolean;
 procedure enableDarkMode;
 procedure disableDarkMode;
+procedure setDarkTitleBar(const AForm: TCommonCustomForm; const ADark: Boolean);
 
 function appVersion: string;
 function activateMainWindow: BOOL;
@@ -27,6 +30,7 @@ uses
   System.Classes,
   System.SysUtils,
   System.Win.Registry,
+  WinAPI.DwmApi,
   WinAPI.Messages,
   // FireMonkey
   FMX.Platform.Win,
@@ -133,11 +137,11 @@ begin
   Result := False;
 end;
 
-{$R 'assets\nero_win.res'}
+{$R 'assets\dark_win.res'}
 
 procedure enableDarkMode;
 begin
-  TStyleManager.TrySetStyleFromResource('nero_win');
+  setDarkTitleBar(FrmMain, TStyleManager.TrySetStyleFromResource('win11dark'));
 end;
 
 procedure disableDarkMode;
@@ -156,6 +160,38 @@ procedure disableDarkMode;
 
 begin
   TStyleManager.SetStyle(TStyleStreaming.LoadFromResource(hInstance, GetWinStyle, RT_RCDATA));
+  setDarkTitleBar(FrmMain, False);
+end;
+
+procedure setDarkTitleBar(const AForm: TCommonCustomForm; const ADark: Boolean);
+const
+  DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+  DWMWA_CAPTION_COLOR           = 35;
+  DWMWA_TEXT_COLOR              = 36;
+  DWMWA_COLOR_DEFAULT           = $FFFFFFFF;
+var
+  LWnd         : HWND;
+  LDark        : BOOL;
+  LCaptionColor: DWORD;
+  LTextColor   : DWORD;
+begin
+  LWnd  := WindowHandleToPlatform(AForm.Handle).Wnd;
+  LDark := ADark;
+
+  if ADark then
+  begin
+    LCaptionColor := $00202020;
+    LTextColor    := $00FFFFFF;
+  end
+  else
+  begin
+    LCaptionColor := DWMWA_COLOR_DEFAULT;
+    LTextColor    := DWMWA_COLOR_DEFAULT;
+  end;
+
+  DwmSetWindowAttribute(LWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, @LDark, SizeOf(LDark));
+  DwmSetWindowAttribute(LWnd, DWMWA_CAPTION_COLOR, @LCaptionColor, SizeOf(LCaptionColor));
+  DwmSetWindowAttribute(LWnd, DWMWA_TEXT_COLOR, @LTextColor, SizeOf(LTextColor));
 end;
 
 function appVersion: string;
